@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use int-llm-precision-ladder, please cite this software revision."
+type: software
+title: "Fixed-point weight precision for TinyLlama and MicroGPT (int-llm-precision-ladder)"
+authors:
+  - family-names: "Mićić"
+    given-names: "Nenad"
+    orcid: "https://orcid.org/0009-0005-6816-8621"
+repository-code: "https://github.com/nmicic/int-llm-precision-ladder"
+commit: "7cc4b9400185b9774a59c3228ab4c8af60ee770b"
+url: "https://github.com/nmicic/int-llm-precision-ladder/tree/7cc4b9400185b9774a59c3228ab4c8af60ee770b"
+license: Apache-2.0
+abstract: >-
+  This software rounds and packs model weights and compares inference with
+  the Q16.48 C reference. TinyLlama-1.1B stored in mixed F11/F12 signed
+  16-bit weights matched all 632 tested greedy choices across 32 prompts.
+  A direct SafeTensors converter reproduced the reference packed file byte for byte.
+keywords:
+  - fixed-point arithmetic
+  - weight quantization
+  - TinyLlama
+  - MicroGPT
+  - model compression

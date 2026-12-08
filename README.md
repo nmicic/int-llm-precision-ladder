@@ -1,20 +1,10 @@
 # int-llm precision ladder
 
-This repository is a follow-up to
-[`int-llm`](https://github.com/nmicic/int-llm). It asks a deliberately narrow
-question: how far can fixed-point model weights be rounded and stored more
-compactly while preserving the behavior of the Q16.48 integer oracle on
-explicit regression gates?
+**TinyLlama-1.1B fits in two bytes per weight and matches the Q16.48 C reference on all 632 tested greedy choices across 32 prompts.** Mixed F11/F12 signed int16 weights reduce the weight file from 8.80 GB to 2.20 GB. Five prompts reached end of sequence early. [TinyLlama measurements](TINYLLAMA_RESULTS.md)
 
-The main result is a mixed-F11/F12 TinyLlama-1.1B candidate whose weights fit
-signed int16. It matched the Q16.48 oracle on all **632 actually evaluated
-greedy decisions across 32 prompts** (640 decisions were requested; five
-prompts reached matching EOS early). A direct safetensors-to-MGWI conversion
-reproduced all **1,100,048,384** retained integer codes and every output byte
-of the reference packed file.
+The direct SafeTensors-to-MGWI converter reproduced all 1,100,048,384 integer codes and every byte of the reference packed file. Activations and the KV cache still use Q16.48. The token comparison uses the original C model, while the byte comparison uses the rounded model stored at full width. [C reference](https://github.com/nmicic/int-llm) · [Converter results](TINYLLAMA_RESULTS.md#direct-safetensors-to-mgwi-conversion) · [Project article](https://huggingface.co/blog/nmicic/int-llm-precision-ladder)
 
-This is an experimental reference, not a production quantizer or inference
-runtime.
+**Nenad Micic, Belgium** · [LinkedIn](https://be.linkedin.com/in/nenadmicic) · [ORCID](https://orcid.org/0009-0005-6816-8621) · [Citation and BibTeX](citation.md)
 
 ## What F12 means
 
@@ -85,13 +75,11 @@ The GPU evidence remains negative or narrowly mixed:
   int32 reduced a rotated 12-GEMV sequence by **41.2--42.1%**, but this is a
   representation/bandwidth result, not a model, layer, token, or runtime win.
 
-There is no GPU game-changer in these results. The CUDA code is retained as
-useful positive and negative reference material; see
-[`GPU_RESULTS.md`](GPU_RESULTS.md).
+The CUDA report gives the matrix shapes, hardware and measured times for each implementation. [GPU results](GPU_RESULTS.md)
 
 ## Run the local validation
 
-The self-contained, non-network entry point is:
+The full local check requires Make, a C compiler and Python 3 with NumPy. Run it from the repository root.
 
 ```sh
 sh scripts/validate.sh local
@@ -101,6 +89,8 @@ It builds the native tools, runs the unit tests, checks the committed
 MicroGPT model, validates the portable/native F12 host fixture, and runs the
 host-side GPU arithmetic tests. It does not use SSH, flash hardware, download
 TinyLlama, or rerun CUDA measurements.
+
+For a quick check with standard Python 3, run `sh scripts/validate.sh quick`. A successful run prints `QUICK_VALIDATION=PASS`.
 
 Useful individual commands:
 
@@ -168,9 +158,22 @@ are not offered as a hostile-file security boundary.
 See [`PROVENANCE.md`](PROVENANCE.md) and [`VALIDATION.md`](VALIDATION.md) for
 source identities and the exact validation boundary.
 
-## References
+## Background
 
-- [`int-llm` source repository](https://github.com/nmicic/int-llm)
-- [`int-llm-coordinate-permutation`: reversible model-layout experiments across vocabulary, neurons, attention heads, and hidden coordinates](https://github.com/nmicic/int-llm-coordinate-permutation)
-- [Published `int-llm` model and `model.mgw` artifact](https://huggingface.co/nmicic/int-llm)
-- [Original article: *int-llm: a pure-integer LLM experiment in C*](https://huggingface.co/blog/nmicic/int-llm)
+The original project published the C model and describes the arithmetic used for the wide reference. [MicroGPT model card](https://huggingface.co/nmicic/int-llm) · [Original int-llm article](https://huggingface.co/blog/nmicic/int-llm)
+
+## Related int-llm repositories
+
+| Repository | Contribution |
+| --- | --- |
+| [int-llm](https://github.com/nmicic/int-llm) | Provides the Q16.48 C reference for end-to-end MicroGPT training and TinyLlama-1.1B inference. |
+| [int-llm-q16-16](https://github.com/nmicic/int-llm-q16-16) | Measures how narrowing parameters, gradients and Adam moments changes MicroGPT training memory and held-out loss. |
+| [int-llm-coordinate-permutation](https://github.com/nmicic/int-llm-coordinate-permutation) | Tests reversible changes to token, neuron, attention-head and residual-coordinate order in Llama checkpoints. |
+| [int-llm-sql](https://github.com/nmicic/int-llm-sql) | Runs integer MicroGPT inference inside SQLite and compares the generated output with the C reference. |
+| [int-llm-postscript](https://github.com/nmicic/int-llm-postscript) | Trains and samples MicroGPT in PostScript, reproducing the integer C checkpoint and training output byte for byte. |
+| [int-llm-brainfuck](https://github.com/nmicic/int-llm-brainfuck) | Generates Brainfuck programs for integer MicroGPT inference and training and records their results against C. |
+| [int-llm-viz](https://github.com/nmicic/int-llm-viz) | Shows the weights in a browser and replays all 122 recorded MicroGPT inference steps using BigInt. |
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).
