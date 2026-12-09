@@ -4,7 +4,7 @@
 
 The direct SafeTensors-to-MGWI converter reproduced all 1,100,048,384 integer codes and every byte of the reference packed file. Activations and the KV cache still use Q16.48. The token comparison uses the original C model, while the byte comparison uses the rounded model stored at full width. [C reference](https://github.com/nmicic/int-llm) · [Converter results](TINYLLAMA_RESULTS.md#direct-safetensors-to-mgwi-conversion) · [Project article](https://huggingface.co/blog/nmicic/int-llm-precision-ladder)
 
-**Nenad Micic, Belgium** · [LinkedIn](https://be.linkedin.com/in/nenadmicic) · [ORCID](https://orcid.org/0009-0005-6816-8621) · [Citation and BibTeX](citation.md)
+**Nenad Micic, Belgium** · [LinkedIn](https://be.linkedin.com/in/nenadmicic) · [ORCID](https://orcid.org/0009-0005-6816-8621) · [Citation and BibTeX](citation.md) · [All versions on Zenodo](https://doi.org/10.5281/zenodo.25017363)
 
 ## What F12 means
 
